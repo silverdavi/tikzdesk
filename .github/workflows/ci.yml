@@ -83,7 +83,7 @@ jobs:
           sudo /Library/TeX/texbin/tlmgr install standalone pgfplots tikz-cd circuitikz luacode luatex85 preview siunitx
       - if: runner.os == 'Windows'
         run: |
-          choco install miktex poppler -y --no-progress
+          for i in 1 2 3; do choco install miktex poppler -y --no-progress && break; sleep 20; done # its download servers fail now and then
           export PATH="/c/Program Files/MiKTeX/miktex/bin/x64:$PATH"
           initexmf --admin --set-config-value "[MPM]AutoInstall=1"
           miktex --admin packages update-package-database
