@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { BWRAP, MISSING_CAIRO, MISSING_TEX, tools } from "./tools.mjs";
 
-const LIMIT_MS = { pdflatex: 20_000, lualatex: 45_000 }; // the first lualatex run builds a font list
+const LIMIT_MS = process.platform === "win32" ? { pdflatex: 60_000, lualatex: 90_000 } /* MiKTeX builds formats and fetches packages on first use */ : { pdflatex: 20_000, lualatex: 45_000 }; // the first lualatex run builds a font list
 
 /** TikZ library -> pattern that shows the code needs it. */
 const LIBRARIES = {

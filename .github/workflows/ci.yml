@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run generate:grammar
@@ -25,13 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run build:tex-fuzz
-      - run: npm test -- --maxWorkers=2
+      - if: always()
+        run: npm run build:tex-fuzz && npm test -- --maxWorkers=2
 
   server:
     needs: package
@@ -48,8 +48,8 @@ jobs:
     timeout-minutes: 40
     defaults: { run: { shell: bash } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended lmodern poppler-utils

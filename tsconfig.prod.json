@@ -10,5 +10,6 @@
     "packages/*/src/**/*.tsx",
     "apps/*/src/**/*.ts",
     "apps/*/src/**/*.tsx"
-  ]
+  ],
+  "exclude": ["node_modules", "packages/core/dist", "apps/web/dist", "test/fixtures/coordinate-checker", "apps/tikzdesk"]
 }
