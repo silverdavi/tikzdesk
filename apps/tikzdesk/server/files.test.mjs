@@ -24,8 +24,16 @@ test("\\input reads the figure's own folder, but only for that figure", async ()
   const s = "\\documentclass[tikz]{standalone}\n\\input{parts/macros}\n\\begin{document}\n\\begin{tikzpicture}\n\\mine\n\\end{tikzpicture}\n\\end{document}";
   const r = await compile(s, 1, undefined, "code", folderOf(f)); assert.equal(r.ok, true, JSON.stringify(r.errors)); assert.equal((await compile(s)).ok, false);
 });
-test("TeX cannot read personal files", async () => {
-  await writeFile(path.join(secret, "s.tex"), "SECRET"); const r = await compile(`\\documentclass{standalone}\\begin{document}\\input{${path.join(secret, "s.tex").replaceAll("\\", "/")}}\\end{document}`); assert.equal(r.ok, false);
+test("TeX cannot read personal files, by any of its ways to read", { skip: !boxed }, async () => {
+  await writeFile(path.join(secret, "s.tex"), "SECRET"); await writeFile(path.join(secret, "s.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
+  const f = path.join(secret, "s.tex").replaceAll("\\", "/"), leaks = [], doc = (b) => `\\documentclass{standalone}\\usepackage{graphicx}\\begin{document}${b}x\\end{document}`;
+  for (const [how, b] of [["input", `\\input{${f}}`], ["openin", `\\openin5=${f} \\ifeof5 \\errmessage{blocked}\\fi`], ["filedump", `\\edef\\z{\\pdffiledump offset 0 length 6{${f}}}\\ifx\\z\\empty\\errmessage{blocked}\\fi`], ["graphics", `\\includegraphics{${f.replace(/tex$/, "png")}}`]]) if ((await compile(doc(b))).ok) leaks.push(how);
+  assert.deepEqual(leaks, []);
+});
+test("TeX cannot write outside the job or run a shell, sandbox or not", async () => {
+  const mark = path.join(dir, "escape.txt").replaceAll("\\", "/").replaceAll(" ", "_"); await mkdir(path.dirname(mark), { recursive: true });
+  const r = await compile(`\\documentclass{standalone}\\begin{document}\\immediate\\write18{echo x > ${mark}}\\immediate\\openout5=${mark} \\immediate\\write5{x}\\immediate\\closeout5 x\\end{document}`);
+  assert.ok(r.ok || r.errors.length); assert.equal(existsSync(mark), false); await rm(path.dirname(mark), { recursive: true, force: true, maxRetries: 5 });
 });
 test("Lua in the sandbox cannot read personal files, write elsewhere, see the environment or the network", { skip: !boxed ? `no sandbox: ${sandbox.why}` : !lualatex ? "no LuaLaTeX" : false }, async () => {
   const file = path.join(secret, "s.tex"), mark = path.join(tmpdir(), `tikzdesk-escape-${process.pid}`); await writeFile(file, "SECRET"); process.env.TIKZDESK_TEST_KEY = "key";

@@ -75,13 +75,13 @@ Expect a good starting point, not a finished figure.
 
 ## Safety
 
-Figures are programs, so TeX runs locked up: no shell, a time limit, and a temporary folder of its own.
+Figures are programs, so be careful with ones from strangers. TeX always runs without a shell, with a time limit and in a temporary folder. How much more is locked depends on the system:
 
 | | |
 |---|---|
 | macOS | `sandbox-exec`: no network, no access to your files except TeX and the figure's folder |
 | Linux | the same with [bubblewrap](https://github.com/containers/bubblewrap), if it is installed and allowed |
-| Windows, or no sandbox | pdfLaTeX with TeX's own limits. LuaLaTeX can get around those, so it is refused unless you add `--no-sandbox` |
+| Windows, or no sandbox | pdfLaTeX only, with TeX's own limits: a figure cannot run commands or change your files, but **it can read them**, as in any other TeX editor. LuaLaTeX can also change them, so it is refused unless you add `--no-sandbox` |
 
 Ubuntu 24.04 blocks bubblewrap by default; `tikzdesk --check` tells you. The server answers only pages from your own computer, and can open only the files you named.
 

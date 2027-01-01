@@ -30,6 +30,24 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run typecheck
+      - name: Install image and PDF tools used by corpus renderer tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick poppler-utils
+          if ! command -v magick >/dev/null; then
+            mkdir -p "$RUNNER_TEMP/test-bin"
+            cat > "$RUNNER_TEMP/test-bin/magick" <<'SH'
+          #!/bin/sh
+          if [ "$1" = compare ] || [ "$1" = identify ]; then
+            command="$1"
+            shift
+            exec "$command" "$@"
+          fi
+          exec convert "$@"
+          SH
+            chmod +x "$RUNNER_TEMP/test-bin/magick"
+            echo "$RUNNER_TEMP/test-bin" >> "$GITHUB_PATH"
+          fi
       - if: always()
         run: npm run build:tex-fuzz && npm test -- --maxWorkers=2
 
@@ -52,7 +70,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended lmodern poppler-utils
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended texlive-science lmodern poppler-utils
       - if: matrix.sandbox == 'bubblewrap' # Ubuntu 24.04 blocks it until this is set
         run: sudo apt-get install -yq bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - if: runner.os == 'macOS'
@@ -60,7 +78,7 @@ jobs:
           brew install poppler
           brew install --cask basictex
           sudo /Library/TeX/texbin/tlmgr update --self
-          sudo /Library/TeX/texbin/tlmgr install standalone pgfplots tikz-cd circuitikz luacode preview siunitx
+          sudo /Library/TeX/texbin/tlmgr install standalone pgfplots tikz-cd circuitikz luacode luatex85 preview siunitx
       - if: runner.os == 'Windows'
         run: |
           choco install miktex poppler -y --no-progress

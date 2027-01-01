@@ -60,6 +60,6 @@ export async function report() {
     `LaTeX       ${t.pdflatex ? `${t.pdflatex}\n            ${await version(t.pdflatex)}` : MISSING_TEX}`,
     `LuaLaTeX    ${t.lualatex ?? "not found (only needed for figures that use it)"}`,
     `pdftocairo  ${t.pdftocairo ?? MISSING_CAIRO}`,
-    `sandbox     ${s.kind === "macos" ? "sandbox-exec" : s.kind === "bwrap" ? "bubblewrap" : `none: ${s.why}${s.kind === "none" ? ". pdfLaTeX runs with TeX's own limits, LuaLaTeX is refused (--no-sandbox allows it)" : ""}`}`
+    `sandbox     ${s.kind === "macos" ? "sandbox-exec" : s.kind === "bwrap" ? "bubblewrap" : `none: ${s.why}${s.kind === "none" ? ". pdfLaTeX cannot run commands or write elsewhere, but can read your files; LuaLaTeX is refused (--no-sandbox allows it)" : ""}`}`
   ];
 }

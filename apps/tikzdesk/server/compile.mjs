@@ -1,6 +1,7 @@
 // Compile one TikZ source with a real TeX engine. Input is untrusted, so it runs in a sandbox: no network, no reading of
 // personal files, writes only in the job's own folder. macOS has sandbox-exec, Linux bubblewrap. Without one, pdfLaTeX still
-// runs under TeX's own limits (no shell, no files outside TeX and the job); LuaLaTeX can get around those, so it is refused.
+// runs under TeX's own limits: no shell and no writing outside the job's folder, but it can read files (since TeX Live 2026
+// openin_any does nothing). LuaLaTeX can write anywhere, so without a sandbox it is refused.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, realpath, rm, writeFile, mkdir } from "node:fs/promises";
@@ -125,9 +126,9 @@ const quoted = (p) => JSON.stringify(p);
 async function run(name, args, cwd, signal, home, folder = null) {
   const t = await tools(), cmd = t[name], limit = LIMIT_MS[name] ?? 20_000, kind = t.sandbox.kind;
   if (!cmd) return { code: -1, why: name === "pdftocairo" ? MISSING_CAIRO : name === "lualatex" && t.pdflatex ? "This figure needs LuaLaTeX, which is not installed." : MISSING_TEX };
-  if (kind === "none" && name === "lualatex") return { code: -1, why: `LuaLaTeX can read any file, so it only runs in a sandbox, and ${t.sandbox.why}. Start tikzdesk with --no-sandbox if you trust your figures.` };
+  if (kind === "none" && name === "lualatex") return { code: -1, why: `LuaLaTeX can read and change any file, so it only runs in a sandbox, and ${t.sandbox.why}. Start tikzdesk with --no-sandbox if you trust your figures.` };
   const real = path.dirname(cwd), read = [...t.roots, ...(folder ? [folder] : [])], dirs = [...new Set([t.texbin, path.dirname(cmd)].filter(Boolean))], win = process.platform === "win32";
-  const env = { PATH: [...dirs, ...(win ? [path.join(process.env.SystemRoot ?? "C:\\Windows", "System32")] : ["/usr/bin", "/bin"])].join(path.delimiter), HOME: home, TEXMFVAR: path.join(home, "var"), TEXMFCONFIG: path.join(home, "cfg"), openin_any: "p", openout_any: "p", max_print_line: "400",
+  const env = { PATH: [...dirs, ...(win ? [path.join(process.env.SystemRoot ?? "C:\\Windows", "System32")] : ["/usr/bin", "/bin"])].join(path.delimiter), HOME: home, TEXMFVAR: path.join(home, "var"), TEXMFCONFIG: path.join(home, "cfg"), openin_any: "p", openout_any: "p", MIKTEX_CORE_ALLOWUNSAFEINPUTFILES: "false", MIKTEX_CORE_ALLOWUNSAFEOUTPUTFILES: "false", max_print_line: "400",
     ...(t.texmfhome ? { TEXMFHOME: t.texmfhome } : {}), ...(folder ? { TEXINPUTS: [".", folder, ""].join(path.delimiter) } : {}), ...(win ? { TEMP: cwd, TMP: cwd, ...Object.fromEntries(WINDOWS.filter((k) => process.env[k]).map((k) => [k, process.env[k]])) } : {}) };
   let full = [cmd, ...args];
   if (kind === "macos") full = ["/usr/bin/sandbox-exec", "-p", `(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath ${quoted(real)}) (literal "/dev/null"))

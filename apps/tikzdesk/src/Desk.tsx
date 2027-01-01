@@ -190,7 +190,7 @@ export function Desk({ commandRuntime, repeatPreviewModel }: EditorShellProps) {
         <span className={verdict[0]}>{verdict[1]}</span>
         {cannotDraw ? null : cmp ? <button type="button" className={cmp.same ? "ok" : "bad"} onClick={() => { setView(view === "diff" ? "edit" : "diff"); }}>{cmp.same ? "preview = compiled" : "preview ≠ compiled"}</button> : cmpError ? <span className="bad" title={cmpError}>not compared</span> : null}
         {tex.current?.missing?.length ? <span className="bad">missing glyphs: {tex.current.missing.join(" ")}</span> : null}
-        {tex.current?.unsafe ? <span title={`pdfLaTeX runs with TeX's own limits only: ${tex.current.unsafe}`}>no sandbox</span> : null}
+        {tex.current?.unsafe ? <span title={`A figure cannot run commands or change your files, but it can read them: ${tex.current.unsafe}`}>no sandbox</span> : null}
         {s.path ? <span className={s.disk === "none" ? "" : "bad"} title={s.path}>{s.title}{s.disk !== "none" ? `: ${DISK[s.disk]}` : s.dirty ? " *" : ""}</span> : null}
         <span className="grow">{s.hint}</span>
         {picked ? <button type="button" aria-pressed={props} onClick={() => { setProps(!props); }}>properties</button> : null}

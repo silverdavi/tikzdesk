@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <!-- The first request contains only the installed application executable. -->
+    <pe-file path="*.exe" min-matches="1" max-matches="1"
+             product-name="TikZ Editor" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+
+    <!-- This configuration permits an optional MSI. The action sends installers via windows-release-bundles. -->
+    <msi-file
+      path="*.msi"
+      min-matches="0"
+      max-matches="1"
+      subject="TikZ Editor"
+      author="tikz">
+      <!-- Sign the installed application as well as the MSI container. -->
+      <pe-file path="**/tikz-editor.exe"
+               product-name="TikZ Editor" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>

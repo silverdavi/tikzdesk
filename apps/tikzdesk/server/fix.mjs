@@ -5,7 +5,7 @@ import { hasPicture, modelStatus, write } from "./image.mjs";
 import { names } from "./names.mjs";
 import { propose } from "./rules.mjs";
 
-const ROUNDS = 6, MODEL_ROUNDS = 3, MAX_SOURCE = 60_000, GUESS_MS = 8000, ANSWER_TOKENS = 1200;
+const ROUNDS = 6, MODEL_ROUNDS = 3, MAX_SOURCE = 60_000, GUESS_MS = process.platform === "win32" ? 16_000 : 8000, ANSWER_TOKENS = 1200;
 const lines = (s) => s.split("\n").length;
 
 /** Applies the model's search/replace blocks. Returns null if one does not fit the code exactly once. */
