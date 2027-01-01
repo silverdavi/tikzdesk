@@ -28,10 +28,11 @@ You need [Node.js](https://nodejs.org) 20 or newer, a LaTeX installation (TeX Li
 
 Then
 
-    npm install -g https://github.com/silverdavi/tikzdesk/releases/latest/download/tikzdesk.tgz
+    curl -fLO https://github.com/silverdavi/tikzdesk/releases/latest/download/tikzdesk.tgz
+    npm install -g ./tikzdesk.tgz
     tikzdesk figure.tex
 
-`tikzdesk --check` shows which LaTeX it found. `tikzdesk --help` lists the rest. It is early software: keep your figures in version control.
+In Windows PowerShell, write `curl.exe` instead of `curl`. `tikzdesk --check` shows which LaTeX it found. `tikzdesk --help` lists the rest. It is early software: keep your figures in version control.
 
 ## Use
 
