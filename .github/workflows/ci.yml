@@ -24,12 +24,14 @@ jobs:
   editor: # TikZ Editor's own checks, because of our hook in packages/app
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
+      - if: matrix.part == 1
+        run: npm run typecheck
       - name: Install image and PDF tools used by corpus renderer tests
         run: |
           sudo apt-get update
@@ -49,7 +51,7 @@ jobs:
             echo "$RUNNER_TEMP/test-bin" >> "$GITHUB_PATH"
           fi
       - if: always()
-        run: npm run build:tex-fuzz && npm test -- --maxWorkers=2
+        run: npm run build:tex-fuzz && npm test -- --maxWorkers=2 --shard=${{ matrix.part }}/3
 
   server:
     needs: package

@@ -150,5 +150,5 @@ describe("syntax index reparse", () => {
     }
     if (process.env.SYNTAX_FUZZ_VERBOSE) console.log({ checked, reparses: CASES * 6 });
     expect(checked, "too few reparses gave an error-free tree to check").toBeGreaterThan(CASES);
-  }, 300_000);
+  }, 900_000); // close to 300 s on a CI machine
 });
