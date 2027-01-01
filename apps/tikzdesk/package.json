@@ -1,0 +1,44 @@
+{
+  "name": "tikzdesk",
+  "version": "0.1.0",
+  "description": "Edit TikZ figures as code and by mouse, next to the picture your own LaTeX makes",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "tikzdesk": "server/index.mjs"
+  },
+  "files": [
+    "server/*.mjs",
+    "!server/*.test.mjs",
+    "dist",
+    "THIRD-PARTY.txt"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "test": "node --test server/",
+    "typecheck": "tsc --noEmit -p .",
+    "prepack": "node scripts/prepack.mjs"
+  },
+  "devDependencies": {
+    "@tikz-editor/app": "1.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/silverdavi/tikzdesk.git",
+    "directory": "apps/tikzdesk"
+  },
+  "keywords": [
+    "tikz",
+    "latex",
+    "pgf",
+    "diagram",
+    "editor"
+  ]
+}

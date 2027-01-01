@@ -2,7 +2,7 @@ import { isRecord } from "../validation";
 import { isAppMenuCommandId } from "../app-menu";
 import { requireArrayValue } from "@tikz-editor/core/utils/collections";
 import { listDocumentSessions } from "../store/document-sessions";
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
   APP_MENU_COMMAND_IDS,
@@ -36,7 +36,7 @@ import { StatusBar } from "./StatusBar";
 import { Modal } from "./Modal";
 import { isMacLikePlatform, isWindowsLikePlatform } from "./key-labels";
 import { isCodeMirrorEventTarget } from "./editor-commands";
-import { useEditorCommandRuntime } from "./editor-command-runtime";
+import { useEditorCommandRuntime, type EditorCommandRuntime } from "./editor-command-runtime";
 import { toolModeFromShortcut } from "./tool-config";
 import { createSingleFlightScheduler } from "./compute-scheduler";
 import { yieldToBrowser } from "../yield-to-browser";
@@ -270,16 +270,23 @@ function linkedFilePathKey(fileRef: DocumentFileRef | null | undefined): string 
     : null;
 }
 
-export function App() {
+/** Lets another front end supply its own layout around the shared editor logic. */
+export type EditorShellProps = {
+  commandRuntime: EditorCommandRuntime;
+  repeatPreviewModel: SvgRenderModel | null;
+  onRequestCloseDocument: (documentId: string) => void;
+};
+
+export function App({ shell }: { shell?: ComponentType<EditorShellProps> } = {}) {
   const query = new URLSearchParams(window.location.search);
   const role = query.get("presentation"), sessionId = query.get("session");
   const identifier = query.get("identify-display");
   if (identifier && /^[1-9]\d{0,2}$/u.test(identifier)) return <PresentationDisplayIdentifier number={identifier} name={query.get("display-name") ?? "Display"} />;
   if ((role === "audience" || role === "presenter") && sessionId) return <PresentationWindow role={role} sessionId={sessionId} />;
-  return <EditorApp />;
+  return <EditorApp shell={shell} />;
 }
 
-function EditorApp() {
+function EditorApp({ shell: Shell }: { shell?: ComponentType<EditorShellProps> | undefined }) {
   const presentation = useSyncExternalStore(presentationService.subscribe, presentationService.getState);
   const [showPresentationOptions, setShowPresentationOptions] = useState(false);
   const handlePresentationOptions = useCallback(() => { setShowPresentationOptions(true); }, []);
@@ -2222,7 +2229,15 @@ function EditorApp() {
       onDragLeave={onAppDragLeave}
       onDrop={(e) => { void onAppDrop(e); }}
     >
-      {isIpad ? (
+      {Shell ? (
+        <Shell
+          commandRuntime={commandRuntime}
+          repeatPreviewModel={repeatPreviewModel}
+          onRequestCloseDocument={(documentId) => {
+            requestCloseIntent({ kind: "close-document", documentId });
+          }}
+        />
+      ) : isIpad ? (
         <IpadEditorShell
           commandRuntime={commandRuntime}
           repeatPreviewModel={repeatPreviewModel}

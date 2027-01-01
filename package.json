@@ -9,9 +9,12 @@
     "apps/desktop",
     "apps/ipad",
     "apps/landing",
-    "apps/web"
+    "apps/web",
+    "apps/tikzdesk"
   ],
   "scripts": {
+    "dev:tikzdesk": "npm run -w tikzdesk dev",
+    "build:tikzdesk": "npm run generate:grammar && npm run -w tikzdesk build",
     "dev:web": "npm run -w @tikz-editor/web dev",
     "dev:desktop": "npm run -w @tikz-editor/desktop tauri:dev -- --release --features devtools",
     "dev:ipad": "npm run -w @tikz-editor/ipad tauri:ios:dev",
